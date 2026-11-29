@@ -19,7 +19,14 @@ import {
   isTallerAlgoOpen,
   isAlgoP1Open,
   isDW2P1Open,
-  isSubmissionAllowed
+  isSubmissionAllowed,
+  ALGO_P2_SUBJECT,
+  ALGO_P2_PREP_OPEN,
+  ALGO_P2_EVAL_END,
+  DW2P2_SUBJECT,
+  DW2P2_PREP_OPEN,
+  DW2P2_EVAL_END,
+  getP2Window
 } from './schedule.js';
 
 // Fechas absolutas en hora Colombia (UTC-5): deterministas en cualquier máquina.
@@ -214,5 +221,52 @@ describe('Habilitación especial Andrés Ojeda (Algoritmos P1) y Harold Quiroz (
     const outRes = isSubmissionAllowed(DW2P1_SUBJECT, HAROLD, 0, null, bogota('2026-11-23T00:00:01'));
     assert.equal(outRes.allowed, false);
     assert.equal(outRes.reason, 'El Parcial 1 de DW2 está fuera de tu horario habilitado (hasta el 22/11 23:59)');
+  });
+});
+
+describe('Parcial 2 — Algoritmos y DW2 (diciembre 2026)', () => {
+  it('Algoritmos: constantes exactas y dos fases', () => {
+    assert.equal(ALGO_P2_SUBJECT, 'Algoritmos - Parcial 2');
+    assert.equal(ALGO_P2_PREP_OPEN.toISOString(), '2026-12-01T13:00:00.000Z');
+    assert.equal(ALGO_P2_EVAL_END.toISOString(), '2026-12-03T01:30:00.000Z');
+    assert.equal(getP2Window('algo', bogota('2026-11-30T23:59:59'), ALUMNO).kind, 'closed');
+    assert.equal(getP2Window('algo', bogota('2026-12-01T08:00:00'), ALUMNO).kind, 'preparacion');
+    assert.equal(getP2Window('algo', bogota('2026-12-02T18:29:59'), ALUMNO).kind, 'preparacion');
+    assert.equal(getP2Window('algo', bogota('2026-12-02T18:30:00'), ALUMNO).kind, 'evaluacion');
+    assert.equal(getP2Window('algo', bogota('2026-12-02T20:30:00'), ALUMNO).kind, 'evaluacion');
+    assert.equal(getP2Window('algo', bogota('2026-12-02T20:30:01'), ALUMNO).kind, 'closed');
+  });
+
+  it('DW2: simulacro 02/12 08:00-18:30 y evaluación 03/12 18:30-20:30', () => {
+    assert.equal(DW2P2_SUBJECT, 'Desarrollo Web 2 - Parcial 2');
+    assert.equal(DW2P2_PREP_OPEN.toISOString(), '2026-12-02T13:00:00.000Z');
+    assert.equal(DW2P2_EVAL_END.toISOString(), '2026-12-04T01:30:00.000Z');
+    assert.equal(getP2Window('dw2', bogota('2026-12-01T23:59:59'), ALUMNO).kind, 'closed');
+    assert.equal(getP2Window('dw2', bogota('2026-12-02T08:00:00'), ALUMNO).kind, 'preparacion');
+    assert.equal(getP2Window('dw2', bogota('2026-12-03T18:29:59'), ALUMNO).kind, 'closed');
+    assert.equal(getP2Window('dw2', bogota('2026-12-03T18:30:00'), ALUMNO).kind, 'evaluacion');
+    assert.equal(getP2Window('dw2', bogota('2026-12-03T20:30:01'), ALUMNO).kind, 'closed');
+  });
+
+  it('Jairo y David tienen simulacro anticipado desde el 29/11; otros alumnos no', () => {
+    for (const email of ['algo5@cinar.edu.co', 'algo10@cinar.edu.co']) {
+      assert.equal(getP2Window('algo', bogota('2026-11-29T12:00:00'), email).kind, 'preparacion');
+      assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, email, 0, ms('2026-11-29T12:00:00'), bogota('2026-11-29T12:00:00')).allowed, true);
+      assert.equal(getP2Window('algo', bogota('2026-11-29T12:00:00'), ALUMNO).kind, 'closed');
+    }
+  });
+
+  it('gate de intentos: 1 simulacro + 1 evaluación por curso', () => {
+    const simAlgo = bogota('2026-12-01T10:00:00');
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ALUMNO, 0, null, simAlgo).allowed, true);
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ALUMNO, 1, null, simAlgo).allowed, false);
+
+    const evalAlgo = bogota('2026-12-02T19:00:00');
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ALUMNO, 1, null, evalAlgo).allowed, true);
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ALUMNO, 2, null, evalAlgo).allowed, false);
+
+    const evalDw2 = bogota('2026-12-03T19:00:00');
+    assert.equal(isSubmissionAllowed(DW2P2_SUBJECT, ALUMNO, 1, null, evalDw2).allowed, true);
+    assert.equal(isSubmissionAllowed(DW2P2_SUBJECT, ALUMNO, 2, null, evalDw2).allowed, false);
   });
 });

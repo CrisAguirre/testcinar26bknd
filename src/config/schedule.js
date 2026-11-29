@@ -3,7 +3,9 @@ import { nowColombia } from './timezone.js';
 export const EXAM_SUBJECTS = {
   PARCIAL1: 'Desarrollo Web 1 - Parcial 1',
   PARCIAL2: 'Desarrollo Web 1 - Parcial 2',
-  TALLER: 'Desarrollo Web 1 - Taller Algoritmia'
+  TALLER: 'Desarrollo Web 1 - Taller Algoritmia',
+  ALGO_P2: 'Algoritmos - Parcial 2',
+  DW2_P2: 'Desarrollo Web 2 - Parcial 2'
 };
 
 export const KNOWN_EXAM_SUBJECTS = new Set(Object.values(EXAM_SUBJECTS));
@@ -72,6 +74,55 @@ function isDW2P1Eval(checkMs, userEmail = '') {
   return checkMs >= DW2P1_OPEN.getTime() && checkMs <= DW2P1_CLOSE.getTime();
 }
 
+// Parcial 2 — Algoritmos
+// Simulacro: martes 01/12 08:00 hasta el inicio del parcial, martes 02/12 18:30.
+// Evaluación: miércoles 02/12 18:30 - 20:30 (120 min, hora Colombia).
+// 20 preguntas: 19 teóricas + 1 ejercicio práctico DFD. 1 simulacro + 1 evaluación.
+export const ALGO_P2_SUBJECT = EXAM_SUBJECTS.ALGO_P2;
+export const ALGO_P2_PREP_OPEN = new Date('2026-12-01T08:00:00-05:00');
+export const ALGO_P2_PREP_CLOSE = new Date('2026-12-02T18:30:00-05:00');
+export const ALGO_P2_EVAL_START = new Date('2026-12-02T18:30:00-05:00');
+export const ALGO_P2_EVAL_END = new Date('2026-12-02T20:30:00-05:00');
+export const ALGO_P2_MAX_SIMULACROS = 1;
+export const ALGO_P2_MAX_EVALUACIONES = 1;
+export const ALGO_P2_MAX_TOTAL = ALGO_P2_MAX_SIMULACROS + ALGO_P2_MAX_EVALUACIONES;
+
+// Parcial 2 — Desarrollo Web 2
+// Simulacro: miércoles 02/12 08:00 hasta las 18:30 de ese mismo día.
+// Evaluación: jueves 03/12 18:30 - 20:30 (120 min, hora Colombia).
+// 30 preguntas teóricas (4 tipos), sin ejercicio práctico. 1 simulacro + 1 evaluación.
+export const DW2P2_SUBJECT = EXAM_SUBJECTS.DW2_P2;
+export const DW2P2_PREP_OPEN = new Date('2026-12-02T08:00:00-05:00');
+export const DW2P2_PREP_CLOSE = new Date('2026-12-02T18:30:00-05:00');
+export const DW2P2_EVAL_START = new Date('2026-12-03T18:30:00-05:00');
+export const DW2P2_EVAL_END = new Date('2026-12-03T20:30:00-05:00');
+export const DW2P2_MAX_SIMULACROS = 1;
+export const DW2P2_MAX_EVALUACIONES = 1;
+export const DW2P2_MAX_TOTAL = DW2P2_MAX_SIMULACROS + DW2P2_MAX_EVALUACIONES;
+
+const P2_CONFIGS = {
+  [ALGO_P2_SUBJECT]: {
+    key: 'algoP2',
+    prepOpen: ALGO_P2_PREP_OPEN,
+    prepClose: ALGO_P2_PREP_CLOSE,
+    evalStart: ALGO_P2_EVAL_START,
+    evalEnd: ALGO_P2_EVAL_END,
+    maxSimulacros: ALGO_P2_MAX_SIMULACROS,
+    maxEvaluaciones: ALGO_P2_MAX_EVALUACIONES,
+    name: 'Parcial 2 de Algoritmos'
+  },
+  [DW2P2_SUBJECT]: {
+    key: 'dw2P2',
+    prepOpen: DW2P2_PREP_OPEN,
+    prepClose: DW2P2_PREP_CLOSE,
+    evalStart: DW2P2_EVAL_START,
+    evalEnd: DW2P2_EVAL_END,
+    maxSimulacros: DW2P2_MAX_SIMULACROS,
+    maxEvaluaciones: DW2P2_MAX_EVALUACIONES,
+    name: 'Parcial 2 de Desarrollo Web 2'
+  }
+};
+
 // Parcial 2 — Desarrollo Web 1
 // 3 simulacros + 1 evaluación.
 // Simulacros: desde el 15 de agosto hasta el inicio de la evaluación (19 ago 18:45).
@@ -111,6 +162,14 @@ export const STUDENT_OVERRIDES = {
     algoP1Open: new Date('2026-11-14T00:00:00-05:00'),
     algoP1Close: new Date('2026-11-22T23:59:59-05:00'),
     algoP1MaxAttempts: 2
+  },
+  // Habilitación anticipada del simulacro del Parcial 2 de Algoritmos (desde el 29/11/2026).
+  // Solo ellos dos; la evaluación permanece en la ventana general (02/12 18:30-20:30).
+  'algo5@cinar.edu.co': {
+    algoP2PrepOpen: new Date('2026-11-29T00:00:00-05:00')
+  },
+  'algo10@cinar.edu.co': {
+    algoP2PrepOpen: new Date('2026-11-29T00:00:00-05:00')
   }
 };
 
@@ -205,6 +264,70 @@ export function getParcial2Window(now = nowColombia(), userEmail = '') {
   };
 }
 
+/** Extensión anticipada del simulacro de Algoritmos P2 (Jairo y David). */
+export function getAlgoP2Override(email) {
+  const key = (email || '').toLowerCase();
+  const override = STUDENT_OVERRIDES[key];
+  if (!override || !override.algoP2PrepOpen) return null;
+  return {
+    email: key,
+    prepOpen: override.algoP2PrepOpen.getTime(),
+    prepClose: (override.algoP2PrepClose || ALGO_P2_PREP_CLOSE).getTime(),
+    evalStart: (override.algoP2EvalStart || ALGO_P2_EVAL_START).getTime(),
+    evalEnd: (override.algoP2EvalEnd || ALGO_P2_EVAL_END).getTime()
+  };
+}
+
+/** Extensión del simulacro de DW2 P2 (si se habilita por correo). */
+export function getDW2P2Override(email) {
+  const key = (email || '').toLowerCase();
+  const override = STUDENT_OVERRIDES[key];
+  if (!override || !override.dw2P2PrepOpen) return null;
+  return {
+    email: key,
+    prepOpen: override.dw2P2PrepOpen.getTime(),
+    prepClose: (override.dw2P2PrepClose || DW2P2_PREP_CLOSE).getTime(),
+    evalStart: (override.dw2P2EvalStart || DW2P2_EVAL_START).getTime(),
+    evalEnd: (override.dw2P2EvalEnd || DW2P2_EVAL_END).getTime()
+  };
+}
+
+/**
+ * Ventana vigente del Parcial 2 para Algoritmos o DW2.
+ * @param {'algo'|'dw2'} course
+ */
+export function getP2Window(course, now = nowColombia(), userEmail = '') {
+  const subject = course === 'algo' ? ALGO_P2_SUBJECT : DW2P2_SUBJECT;
+  const config = P2_CONFIGS[subject];
+  const override = course === 'algo' ? getAlgoP2Override(userEmail) : getDW2P2Override(userEmail);
+  const nowMs = now instanceof Date ? now.getTime() : now;
+  const prepOpen = override ? override.prepOpen : config.prepOpen.getTime();
+  const prepClose = override ? override.prepClose : config.prepClose.getTime();
+  const evalStart = override ? override.evalStart : config.evalStart.getTime();
+  const evalEnd = override ? override.evalEnd : config.evalEnd.getTime();
+  const base = {
+    prepOpen,
+    prepClose,
+    evalStart,
+    evalEnd,
+    maxSimulacros: config.maxSimulacros,
+    maxEvaluaciones: config.maxEvaluaciones,
+    maxAttempts: config.maxSimulacros + config.maxEvaluaciones,
+    override: !!override
+  };
+
+  if (nowMs < prepOpen) {
+    return { ...base, kind: 'closed', label: `El ${config.name} aún no está habilitado` };
+  }
+  if (nowMs < prepClose) {
+    return { ...base, kind: 'preparacion', label: override ? 'Simulacro (habilitación anticipada)' : 'Simulacro' };
+  }
+  if (nowMs >= evalStart && nowMs <= evalEnd) {
+    return { ...base, kind: 'evaluacion', label: 'Evaluación (18:30 - 20:30)' };
+  }
+  return { ...base, kind: 'closed', label: `El ${config.name} ha finalizado` };
+}
+
 export function getTallerOverride(email) {
   const key = (email || '').toLowerCase();
   const override = STUDENT_OVERRIDES[key];
@@ -276,6 +399,22 @@ export function isSubmissionAllowed(subject, userEmail, usedAttempts, submittedA
       return { allowed: true, reason: null };
     }
     return { allowed: false, reason: 'El Parcial 1 de DW2: preparación hasta el 13/10 y evaluación del 19 al 21/10 (hasta medianoche)' };
+  }
+
+  if (subject === ALGO_P2_SUBJECT || subject === DW2P2_SUBJECT) {
+    const checkMs = submittedAtMs && Number.isFinite(submittedAtMs) ? submittedAtMs : nowMs;
+    const course = subject === ALGO_P2_SUBJECT ? 'algo' : 'dw2';
+    const window = getP2Window(course, new Date(checkMs), userEmail);
+    if (window.kind === 'closed') {
+      return { allowed: false, reason: window.label };
+    }
+    const limit = window.kind === 'evaluacion'
+      ? window.maxAttempts
+      : window.maxSimulacros;
+    if (usedAttempts >= limit) {
+      return { allowed: false, reason: 'Has alcanzado el máximo de intentos permitidos' };
+    }
+    return { allowed: true, reason: null };
   }
 
   if (subject === EXAM_SUBJECTS.PARCIAL2) {

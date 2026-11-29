@@ -5,7 +5,10 @@ import {
   EXAM_SUBJECTS,
   getParcial2Window,
   getParcial2Override,
-  getTallerOverride
+  getTallerOverride,
+  getP2Window,
+  getAlgoP2Override,
+  getDW2P2Override
 } from '../config/schedule.js';
 
 export async function getSchedule(req, res) {
@@ -32,6 +35,16 @@ export async function getSchedule(req, res) {
         window: getParcial2Window(now, user.email),
         usedAttempts: usedBySubject[EXAM_SUBJECTS.PARCIAL2] || 0,
         override: p2Override ? { evalEnd: p2Override.evalEnd } : null
+      },
+      algoP2: {
+        window: getP2Window('algo', now, user.email),
+        usedAttempts: usedBySubject[EXAM_SUBJECTS.ALGO_P2] || 0,
+        override: getAlgoP2Override(user.email) ? { prepOpen: getAlgoP2Override(user.email).prepOpen } : null
+      },
+      dw2P2: {
+        window: getP2Window('dw2', now, user.email),
+        usedAttempts: usedBySubject[EXAM_SUBJECTS.DW2_P2] || 0,
+        override: getDW2P2Override(user.email) ? { prepOpen: getDW2P2Override(user.email).prepOpen } : null
       },
       taller: {
         deadline: tallerOverride ? tallerOverride.deadline : null,

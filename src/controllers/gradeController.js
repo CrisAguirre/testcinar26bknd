@@ -1,6 +1,6 @@
 import Grade from '../models/Grade.js';
 import User from '../models/User.js';
-import { KNOWN_EXAM_SUBJECTS, isSubmissionAllowed, TALLER_ALGO_SUBJECT, isTallerAlgoOpen, ALGO_P1_SUBJECT, isAlgoP1Open, DW2P1_SUBJECT, isDW2P1Open } from '../config/schedule.js';
+import { KNOWN_EXAM_SUBJECTS, isSubmissionAllowed, TALLER_ALGO_SUBJECT, isTallerAlgoOpen, ALGO_P1_SUBJECT, isAlgoP1Open, DW2P1_SUBJECT, isDW2P1Open, ALGO_P2_SUBJECT, DW2P2_SUBJECT, getP2Window } from '../config/schedule.js';
 import { nowColombia } from '../config/timezone.js';
 import { checkEnrollment } from './enrollmentController.js';
 
@@ -43,6 +43,14 @@ export function examLockError(user, subject = null, submittedAtMs = null) {
     if (isDW2P1Open(checkDate, user?.email)) return null;
     if (user && ['admin', 'coordinator', 'teacher'].includes(user.role)) return null;
     return 'El Parcial 1 de DW2: preparación hasta el 13/10 y evaluación del 19 al 21/10 (hasta medianoche)';
+  }
+  if (subject === ALGO_P2_SUBJECT || subject === DW2P2_SUBJECT) {
+    const checkDate = submittedAtMs && Number.isFinite(submittedAtMs) ? new Date(submittedAtMs) : nowColombia();
+    const course = subject === ALGO_P2_SUBJECT ? 'algo' : 'dw2';
+    const window = getP2Window(course, checkDate, user?.email);
+    if (window.kind !== 'closed') return null;
+    if (user && ['admin', 'coordinator', 'teacher'].includes(user.role)) return null;
+    return window.label;
   }
   if (process.env.EXAMS_LOCKED === 'false') return null;
   if (user && ['admin', 'coordinator', 'teacher'].includes(user.role)) return null;
