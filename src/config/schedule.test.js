@@ -256,6 +256,28 @@ describe('Parcial 2 — Algoritmos y DW2 (diciembre 2026)', () => {
     }
   });
 
+  it('David Santiago Erazo: simulacro y evaluación habilitados hasta el 01/12 a medianoche', () => {
+    const david = 'algo11@cinar.edu.co';
+    assert.equal(getP2Window('algo', bogota('2026-11-30T08:00:00'), david).kind, 'habilitado');
+    assert.equal(getP2Window('algo', bogota('2026-12-01T23:59:59'), david).kind, 'habilitado');
+    assert.equal(getP2Window('algo', bogota('2026-12-02T00:00:01'), david).kind, 'closed');
+    const now = bogota('2026-12-01T10:00:00');
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, david, 0, null, now).allowed, true);
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, david, 1, null, now).allowed, true);
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, david, 2, null, now).allowed, false);
+  });
+
+  it('DEMO 2: simulacro y evaluación de DW2 habilitados hasta el 01/12 a medianoche', () => {
+    const demo2 = 'demo2@cinar.edu.co';
+    assert.equal(getP2Window('dw2', bogota('2026-11-30T08:00:00'), demo2).kind, 'habilitado');
+    assert.equal(getP2Window('dw2', bogota('2026-12-01T23:59:59'), demo2).kind, 'habilitado');
+    assert.equal(getP2Window('dw2', bogota('2026-12-02T00:00:01'), demo2).kind, 'closed');
+    const now = bogota('2026-12-01T10:00:00');
+    assert.equal(isSubmissionAllowed(DW2P2_SUBJECT, demo2, 0, null, now).allowed, true);
+    assert.equal(isSubmissionAllowed(DW2P2_SUBJECT, demo2, 1, null, now).allowed, true);
+    assert.equal(isSubmissionAllowed(DW2P2_SUBJECT, demo2, 2, null, now).allowed, false);
+  });
+
   it('gate de intentos: 1 simulacro + 1 evaluación por curso', () => {
     const simAlgo = bogota('2026-12-01T10:00:00');
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ALUMNO, 0, null, simAlgo).allowed, true);

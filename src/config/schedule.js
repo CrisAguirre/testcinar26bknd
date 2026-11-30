@@ -170,6 +170,20 @@ export const STUDENT_OVERRIDES = {
   },
   'algo10@cinar.edu.co': {
     algoP2PrepOpen: new Date('2026-11-29T00:00:00-05:00')
+  },
+  // David Santiago Erazo: simulacro Y evaluación habilitados desde ya hasta
+  // el martes 01/12/2026 a medianoche (hora Colombia).
+  'algo11@cinar.edu.co': {
+    algoP2BothOpen: new Date('2026-11-30T00:00:00-05:00'),
+    algoP2BothClose: new Date('2026-12-01T23:59:59-05:00'),
+    algoP2MaxAttempts: 2
+  },
+  // DEMO 2: simulacro Y evaluación de DW2 P2 habilitados desde ya hasta el
+  // martes 01/12/2026 a medianoche (hora Colombia), para pruebas manuales.
+  'demo2@cinar.edu.co': {
+    dw2P2BothOpen: new Date('2026-11-30T00:00:00-05:00'),
+    dw2P2BothClose: new Date('2026-12-01T23:59:59-05:00'),
+    dw2P2MaxAttempts: 2
   }
 };
 
@@ -264,13 +278,31 @@ export function getParcial2Window(now = nowColombia(), userEmail = '') {
   };
 }
 
-/** Extensión anticipada del simulacro de Algoritmos P2 (Jairo y David). */
+/** Extensión del simulacro o de ambos intentos de Algoritmos P2 por correo. */
 export function getAlgoP2Override(email) {
   const key = (email || '').toLowerCase();
   const override = STUDENT_OVERRIDES[key];
-  if (!override || !override.algoP2PrepOpen) return null;
+  if (!override) return null;
+  // Ventana especial que habilita simulacro Y evaluación al mismo tiempo.
+  if (override.algoP2BothOpen && override.algoP2BothClose) {
+    const open = override.algoP2BothOpen.getTime();
+    const close = override.algoP2BothClose.getTime();
+    return {
+      email: key,
+      both: true,
+      prepOpen: open,
+      prepClose: close,
+      evalStart: open,
+      evalEnd: close,
+      open,
+      close,
+      maxAttempts: override.algoP2MaxAttempts || ALGO_P2_MAX_TOTAL
+    };
+  }
+  if (!override.algoP2PrepOpen) return null;
   return {
     email: key,
+    both: false,
     prepOpen: override.algoP2PrepOpen.getTime(),
     prepClose: (override.algoP2PrepClose || ALGO_P2_PREP_CLOSE).getTime(),
     evalStart: (override.algoP2EvalStart || ALGO_P2_EVAL_START).getTime(),
@@ -278,13 +310,30 @@ export function getAlgoP2Override(email) {
   };
 }
 
-/** Extensión del simulacro de DW2 P2 (si se habilita por correo). */
+/** Extensión del simulacro o de ambos intentos de DW2 P2 por correo. */
 export function getDW2P2Override(email) {
   const key = (email || '').toLowerCase();
   const override = STUDENT_OVERRIDES[key];
-  if (!override || !override.dw2P2PrepOpen) return null;
+  if (!override) return null;
+  if (override.dw2P2BothOpen && override.dw2P2BothClose) {
+    const open = override.dw2P2BothOpen.getTime();
+    const close = override.dw2P2BothClose.getTime();
+    return {
+      email: key,
+      both: true,
+      prepOpen: open,
+      prepClose: close,
+      evalStart: open,
+      evalEnd: close,
+      open,
+      close,
+      maxAttempts: override.dw2P2MaxAttempts || DW2P2_MAX_TOTAL
+    };
+  }
+  if (!override.dw2P2PrepOpen) return null;
   return {
     email: key,
+    both: false,
     prepOpen: override.dw2P2PrepOpen.getTime(),
     prepClose: (override.dw2P2PrepClose || DW2P2_PREP_CLOSE).getTime(),
     evalStart: (override.dw2P2EvalStart || DW2P2_EVAL_START).getTime(),
@@ -315,6 +364,22 @@ export function getP2Window(course, now = nowColombia(), userEmail = '') {
     maxAttempts: config.maxSimulacros + config.maxEvaluaciones,
     override: !!override
   };
+
+  // Ventana especial: simulacro y evaluación disponibles a la vez.
+  if (override?.both) {
+    if (nowMs < override.open) {
+      return { ...base, kind: 'closed', label: `El ${config.name} aún no está habilitado` };
+    }
+    if (nowMs <= override.close) {
+      return {
+        ...base,
+        kind: 'habilitado',
+        label: 'Simulacro y evaluación habilitados',
+        maxAttempts: override.maxAttempts
+      };
+    }
+    return { ...base, kind: 'closed', label: `El ${config.name} ha finalizado` };
+  }
 
   if (nowMs < prepOpen) {
     return { ...base, kind: 'closed', label: `El ${config.name} aún no está habilitado` };
@@ -408,7 +473,7 @@ export function isSubmissionAllowed(subject, userEmail, usedAttempts, submittedA
     if (window.kind === 'closed') {
       return { allowed: false, reason: window.label };
     }
-    const limit = window.kind === 'evaluacion'
+    const limit = window.kind === 'evaluacion' || window.kind === 'habilitado'
       ? window.maxAttempts
       : window.maxSimulacros;
     if (usedAttempts >= limit) {
