@@ -22,7 +22,7 @@ try { examData = typeof grade.examData === 'string' ? JSON.parse(grade.examData)
 const definitiveScore = Number(grade.score || 0) + 0;
 const baseComments = String(grade.comments || '').replace(/\s*\|\s*DFD:.*$/s, '').trim();
 grade.comments = `${baseComments} | DFD: 0/5 | Definitiva: ${definitiveScore}/20`;
-grade.examData = {
+grade.examData = JSON.stringify({
   ...examData,
   dfdReview,
   dfdScore: 0,
@@ -30,7 +30,7 @@ grade.examData = {
   definitiveMax: 20,
   reviewedAt: new Date().toISOString(),
   reviewedBy: 'Docente Evaluador Cinar'
-};
+});
 await grade.save();
 
 console.log('Actualizado', gradeId, 'nota', grade.score, 'definitiva', definitiveScore, 'comentario', grade.comments);
