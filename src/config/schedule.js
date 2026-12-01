@@ -75,27 +75,27 @@ function isDW2P1Eval(checkMs, userEmail = '') {
 }
 
 // Parcial 2 — Algoritmos
-// Simulacro: martes 01/12 08:00 hasta el inicio del parcial, martes 02/12 18:30.
-// Evaluación: miércoles 02/12 18:30 - 20:30 (120 min, hora Colombia).
+// Simulacro: lunes 30/11 08:00 hasta el inicio del parcial, martes 01/12 18:30.
+// Evaluación: martes 01/12 18:30 - 20:30 (120 min, hora Colombia).
 // 20 preguntas: 19 teóricas + 1 ejercicio práctico DFD. 1 simulacro + 1 evaluación.
 export const ALGO_P2_SUBJECT = EXAM_SUBJECTS.ALGO_P2;
-export const ALGO_P2_PREP_OPEN = new Date('2026-12-01T08:00:00-05:00');
-export const ALGO_P2_PREP_CLOSE = new Date('2026-12-02T18:30:00-05:00');
-export const ALGO_P2_EVAL_START = new Date('2026-12-02T18:30:00-05:00');
-export const ALGO_P2_EVAL_END = new Date('2026-12-02T20:30:00-05:00');
+export const ALGO_P2_PREP_OPEN = new Date('2026-11-30T08:00:00-05:00');
+export const ALGO_P2_PREP_CLOSE = new Date('2026-12-01T18:30:00-05:00');
+export const ALGO_P2_EVAL_START = new Date('2026-12-01T18:30:00-05:00');
+export const ALGO_P2_EVAL_END = new Date('2026-12-01T20:30:00-05:00');
 export const ALGO_P2_MAX_SIMULACROS = 1;
 export const ALGO_P2_MAX_EVALUACIONES = 1;
 export const ALGO_P2_MAX_TOTAL = ALGO_P2_MAX_SIMULACROS + ALGO_P2_MAX_EVALUACIONES;
 
 // Parcial 2 — Desarrollo Web 2
-// Simulacro: miércoles 02/12 08:00 hasta las 18:30 de ese mismo día.
-// Evaluación: jueves 03/12 18:30 - 20:30 (120 min, hora Colombia).
+// Simulacro: martes 01/12 08:00 hasta las 18:30 de ese mismo día.
+// Evaluación: miércoles 02/12 18:30 - 20:30 (120 min, hora Colombia).
 // 30 preguntas teóricas (4 tipos), sin ejercicio práctico. 1 simulacro + 1 evaluación.
 export const DW2P2_SUBJECT = EXAM_SUBJECTS.DW2_P2;
-export const DW2P2_PREP_OPEN = new Date('2026-12-02T08:00:00-05:00');
+export const DW2P2_PREP_OPEN = new Date('2026-12-01T08:00:00-05:00');
 export const DW2P2_PREP_CLOSE = new Date('2026-12-02T18:30:00-05:00');
-export const DW2P2_EVAL_START = new Date('2026-12-03T18:30:00-05:00');
-export const DW2P2_EVAL_END = new Date('2026-12-03T20:30:00-05:00');
+export const DW2P2_EVAL_START = new Date('2026-12-02T18:30:00-05:00');
+export const DW2P2_EVAL_END = new Date('2026-12-02T20:30:00-05:00');
 export const DW2P2_MAX_SIMULACROS = 1;
 export const DW2P2_MAX_EVALUACIONES = 1;
 export const DW2P2_MAX_TOTAL = DW2P2_MAX_SIMULACROS + DW2P2_MAX_EVALUACIONES;
