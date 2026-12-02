@@ -76,13 +76,13 @@ function isDW2P1Eval(checkMs, userEmail = '') {
 
 // Parcial 2 — Algoritmos
 // Simulacro: lunes 30/11 08:00 hasta el inicio del parcial, martes 01/12 18:30.
-// Evaluación: martes 01/12 18:30 - 20:30 (120 min, hora Colombia).
+// Evaluación: martes 01/12 desde 18:30 hasta medianoche (sin corte a las 20:30).
 // 20 preguntas: 19 teóricas + 1 ejercicio práctico DFD. 1 simulacro + 1 evaluación.
 export const ALGO_P2_SUBJECT = EXAM_SUBJECTS.ALGO_P2;
 export const ALGO_P2_PREP_OPEN = new Date('2026-11-30T08:00:00-05:00');
 export const ALGO_P2_PREP_CLOSE = new Date('2026-12-01T18:30:00-05:00');
 export const ALGO_P2_EVAL_START = new Date('2026-12-01T18:30:00-05:00');
-export const ALGO_P2_EVAL_END = new Date('2026-12-01T20:30:00-05:00');
+export const ALGO_P2_EVAL_END = new Date('2026-12-01T23:59:59-05:00');
 export const ALGO_P2_MAX_SIMULACROS = 1;
 export const ALGO_P2_MAX_EVALUACIONES = 1;
 export const ALGO_P2_MAX_TOTAL = ALGO_P2_MAX_SIMULACROS + ALGO_P2_MAX_EVALUACIONES;
@@ -161,7 +161,12 @@ export const STUDENT_OVERRIDES = {
   'g.ojeda@cinar.edu.co': {
     algoP1Open: new Date('2026-11-14T00:00:00-05:00'),
     algoP1Close: new Date('2026-11-22T23:59:59-05:00'),
-    algoP1MaxAttempts: 2
+    algoP1MaxAttempts: 2,
+    // P2: ventana extendida hasta el 02/12 a medianoche para terminar el DFD
+    // desde el computador sin perder el intento.
+    algoP2EvalStart: new Date('2026-12-01T18:30:00-05:00'),
+    algoP2EvalEnd: new Date('2026-12-02T23:59:59-05:00'),
+    algoP2MaxAttempts: 2
   },
   // Habilitación anticipada del simulacro del Parcial 2 de Algoritmos (desde el 29/11/2026).
   // Solo ellos dos; la evaluación permanece en la ventana general (02/12 18:30-20:30).
@@ -296,6 +301,18 @@ export function getAlgoP2Override(email) {
       evalEnd: close,
       open,
       close,
+      maxAttempts: override.algoP2MaxAttempts || ALGO_P2_MAX_TOTAL
+    };
+  }
+  // Override solo de evaluación (p. ej. Andrés Ojeda para terminar el DFD).
+  if (override.algoP2EvalEnd) {
+    return {
+      email: key,
+      both: false,
+      prepOpen: (override.algoP2PrepOpen || ALGO_P2_PREP_OPEN).getTime(),
+      prepClose: (override.algoP2PrepClose || ALGO_P2_PREP_CLOSE).getTime(),
+      evalStart: (override.algoP2EvalStart || ALGO_P2_EVAL_START).getTime(),
+      evalEnd: override.algoP2EvalEnd.getTime(),
       maxAttempts: override.algoP2MaxAttempts || ALGO_P2_MAX_TOTAL
     };
   }

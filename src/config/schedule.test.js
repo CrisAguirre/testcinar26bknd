@@ -228,13 +228,14 @@ describe('Parcial 2 — Algoritmos y DW2 (diciembre 2026)', () => {
   it('Algoritmos: constantes exactas y dos fases', () => {
     assert.equal(ALGO_P2_SUBJECT, 'Algoritmos - Parcial 2');
     assert.equal(ALGO_P2_PREP_OPEN.toISOString(), '2026-11-30T13:00:00.000Z');
-    assert.equal(ALGO_P2_EVAL_END.toISOString(), '2026-12-02T01:30:00.000Z');
+    assert.equal(ALGO_P2_EVAL_END.toISOString(), '2026-12-02T04:59:59.000Z');
     assert.equal(getP2Window('algo', bogota('2026-11-30T07:59:59'), ALUMNO).kind, 'closed');
     assert.equal(getP2Window('algo', bogota('2026-11-30T08:00:00'), ALUMNO).kind, 'preparacion');
     assert.equal(getP2Window('algo', bogota('2026-12-01T18:29:59'), ALUMNO).kind, 'preparacion');
     assert.equal(getP2Window('algo', bogota('2026-12-01T18:30:00'), ALUMNO).kind, 'evaluacion');
     assert.equal(getP2Window('algo', bogota('2026-12-01T20:30:00'), ALUMNO).kind, 'evaluacion');
-    assert.equal(getP2Window('algo', bogota('2026-12-01T20:30:01'), ALUMNO).kind, 'closed');
+    assert.equal(getP2Window('algo', bogota('2026-12-01T23:59:59'), ALUMNO).kind, 'evaluacion');
+    assert.equal(getP2Window('algo', bogota('2026-12-02T00:00:01'), ALUMNO).kind, 'closed');
   });
 
   it('DW2: simulacro 01/12 08:00-18:30 y evaluación 02/12 18:30-20:30', () => {
@@ -265,6 +266,15 @@ describe('Parcial 2 — Algoritmos y DW2 (diciembre 2026)', () => {
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, david, 0, null, now).allowed, true);
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, david, 1, null, now).allowed, true);
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, david, 2, null, now).allowed, false);
+  });
+
+  it('Andrés Ojeda: evaluación P2 extendida hasta el 02/12 a medianoche', () => {
+    const andres = 'g.ojeda@cinar.edu.co';
+    assert.equal(getP2Window('algo', bogota('2026-12-01T19:00:00'), andres).kind, 'evaluacion');
+    assert.equal(getP2Window('algo', bogota('2026-12-02T23:00:00'), andres).kind, 'evaluacion');
+    assert.equal(getP2Window('algo', bogota('2026-12-03T00:00:01'), andres).kind, 'closed');
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, andres, 1, null, bogota('2026-12-02T22:00:00')).allowed, true);
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, andres, 2, null, bogota('2026-12-02T22:00:00')).allowed, false);
   });
 
   it('DEMO 2: simulacro y evaluación de DW2 habilitados hasta el 01/12 a medianoche', () => {
