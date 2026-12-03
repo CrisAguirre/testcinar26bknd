@@ -33,7 +33,8 @@ import {
 const bogota = (iso) => new Date(`${iso}-05:00`);
 const ms = (iso) => bogota(iso).getTime();
 
-const ALUMNO = 'algo1@cinar.edu.co';
+// Correo genérico sin overrides: representa a un estudiante con la ventana general.
+const ALUMNO = 'alumno@cinar.edu.co';
 
 describe('Parcial 1 de Algoritmos — ventana lunes 19 al miércoles 28/10 (hasta medianoche)', () => {
   it('constantes exactas: 19/10 00:00 → 28/10 23:59:59 y 2 intentos', () => {
@@ -201,26 +202,24 @@ describe('Habilitación especial Andrés Ojeda (Algoritmos P1) y Harold Quiroz (
     assert.equal(outRes.reason, 'El Parcial 1 de Algoritmos está fuera de tu horario habilitado (hasta el 22/11 23:59)');
   });
 
-  it('Harold Quiroz: ventana habilitada de DW2 P1 del 14/11 al 22/11 23:59:59', () => {
-    assert.equal(isDW2P1Open(bogota('2026-11-13T23:59:59'), HAROLD), false);
-    assert.equal(isDW2P1Open(bogota('2026-11-14T00:00:00'), HAROLD), true);
-    assert.equal(isDW2P1Open(bogota('2026-11-18T12:00:00'), HAROLD), true);
-    assert.equal(isDW2P1Open(bogota('2026-11-22T23:59:59'), HAROLD), true);
-    assert.equal(isDW2P1Open(bogota('2026-11-23T00:00:00'), HAROLD), false);
+  it('Harold Quiroz: ventana habilitada de DW2 P1 del 03/12 al 04/12 23:59:59', () => {
+    assert.equal(isDW2P1Open(bogota('2026-12-02T23:59:59'), HAROLD), false);
+    assert.equal(isDW2P1Open(bogota('2026-12-03T00:00:00'), HAROLD), true);
+    assert.equal(isDW2P1Open(bogota('2026-12-04T12:00:00'), HAROLD), true);
+    assert.equal(isDW2P1Open(bogota('2026-12-04T23:59:59'), HAROLD), true);
+    assert.equal(isDW2P1Open(bogota('2026-12-05T00:00:00'), HAROLD), false);
   });
 
-  it('Harold Quiroz: envíos permitidos en su ventana (hasta 4 intentos) y rechazo por máximo', () => {
-    const now = bogota('2026-11-15T10:00:00');
+  it('Harold Quiroz: un intento adicional de DW2 P1 (máx. 1) y rechazo por máximo', () => {
+    const now = bogota('2026-12-03T10:00:00');
     assert.equal(isSubmissionAllowed(DW2P1_SUBJECT, HAROLD, 0, null, now).allowed, true);
-    assert.equal(isSubmissionAllowed(DW2P1_SUBJECT, HAROLD, 2, null, now).allowed, true);
-    assert.equal(isSubmissionAllowed(DW2P1_SUBJECT, HAROLD, 3, null, now).allowed, true);
-    const maxRes = isSubmissionAllowed(DW2P1_SUBJECT, HAROLD, 4, null, now);
+    const maxRes = isSubmissionAllowed(DW2P1_SUBJECT, HAROLD, 1, null, now);
     assert.equal(maxRes.allowed, false);
     assert.equal(maxRes.reason, 'Has alcanzado el máximo de intentos del parcial');
 
-    const outRes = isSubmissionAllowed(DW2P1_SUBJECT, HAROLD, 0, null, bogota('2026-11-23T00:00:01'));
+    const outRes = isSubmissionAllowed(DW2P1_SUBJECT, HAROLD, 0, null, bogota('2026-12-05T00:00:01'));
     assert.equal(outRes.allowed, false);
-    assert.equal(outRes.reason, 'El Parcial 1 de DW2 está fuera de tu horario habilitado (hasta el 22/11 23:59)');
+    assert.equal(outRes.reason, 'El Parcial 1 de DW2 está fuera de tu horario habilitado');
   });
 });
 
@@ -275,6 +274,23 @@ describe('Parcial 2 — Algoritmos y DW2 (diciembre 2026)', () => {
     assert.equal(getP2Window('algo', bogota('2026-12-03T00:00:01'), andres).kind, 'closed');
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, andres, 1, null, bogota('2026-12-02T22:00:00')).allowed, true);
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, andres, 2, null, bogota('2026-12-02T22:00:00')).allowed, false);
+  });
+
+  it('Iván y Verónica: un intento adicional de Algoritmos P2 hasta el 04/12 a medianoche', () => {
+    const ivan = 'algo3@cinar.edu.co';
+    const veronica = 'algo1@cinar.edu.co';
+    assert.equal(getP2Window('algo', bogota('2026-12-02T23:59:59'), ivan).kind, 'closed');
+    assert.equal(getP2Window('algo', bogota('2026-12-03T00:00:00'), ivan).kind, 'habilitado');
+    assert.equal(getP2Window('algo', bogota('2026-12-04T23:59:59'), veronica).kind, 'habilitado');
+    assert.equal(getP2Window('algo', bogota('2026-12-05T00:00:01'), veronica).kind, 'closed');
+
+    const now = bogota('2026-12-03T10:00:00');
+    // Iván ya tiene 2 intentos anulados: se le permite el 3.º.
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ivan, 2, null, now).allowed, true);
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ivan, 3, null, now).allowed, false);
+    // Verónica no registra intentos: se le permite 1.
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, veronica, 0, null, now).allowed, true);
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, veronica, 1, null, now).allowed, false);
   });
 
   it('Diego Azain y Harold Quiroz: DW2 P2 con dos intentos hasta el 03/12 a medianoche', () => {
