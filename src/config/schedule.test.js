@@ -277,6 +277,18 @@ describe('Parcial 2 — Algoritmos y DW2 (diciembre 2026)', () => {
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, andres, 2, null, bogota('2026-12-02T22:00:00')).allowed, false);
   });
 
+  it('Diego Azain y Harold Quiroz: DW2 P2 con dos intentos hasta el 03/12 a medianoche', () => {
+    for (const email of ['d.azain@cinar.edu.co', 'h.quiroz@cinar.edu.co']) {
+      assert.equal(getP2Window('dw2', bogota('2026-12-02T21:00:00'), email).kind, 'habilitado');
+      assert.equal(getP2Window('dw2', bogota('2026-12-03T23:59:59'), email).kind, 'habilitado');
+      assert.equal(getP2Window('dw2', bogota('2026-12-04T00:00:01'), email).kind, 'closed');
+      const now = bogota('2026-12-03T10:00:00');
+      assert.equal(isSubmissionAllowed(DW2P2_SUBJECT, email, 0, null, now).allowed, true);
+      assert.equal(isSubmissionAllowed(DW2P2_SUBJECT, email, 1, null, now).allowed, true);
+      assert.equal(isSubmissionAllowed(DW2P2_SUBJECT, email, 2, null, now).allowed, false);
+    }
+  });
+
   it('DEMO 2: simulacro y evaluación de DW2 habilitados hasta el 01/12 a medianoche', () => {
     const demo2 = 'demo2@cinar.edu.co';
     assert.equal(getP2Window('dw2', bogota('2026-11-30T08:00:00'), demo2).kind, 'habilitado');

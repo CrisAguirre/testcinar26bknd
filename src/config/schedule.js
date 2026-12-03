@@ -148,7 +148,11 @@ export const PARCIAL2_MAX_TOTAL = PARCIAL2_MAX_SIMULACROS + PARCIAL2_MAX_EVALUAC
 export const STUDENT_OVERRIDES = {
   'd.azain@cinar.edu.co': {
     tallerDeadline: new Date(2026, 7, 19, 16, 0),
-    tallerMaxAttempts: 2
+    tallerMaxAttempts: 2,
+    // DW2 P2: dos intentos habilitados hasta el 03/12/2026 a medianoche.
+    dw2P2BothOpen: new Date('2026-12-02T00:00:00-05:00'),
+    dw2P2BothClose: new Date('2026-12-03T23:59:59-05:00'),
+    dw2P2MaxAttempts: 2
   },
   'h.quiroz@cinar.edu.co': {
     parcial2SimulacroStart: new Date(2026, 7, 22, 0, 0),
@@ -156,7 +160,11 @@ export const STUDENT_OVERRIDES = {
     parcial2EvalEnd: new Date(2026, 7, 27, 23, 59),
     dw2P1Open: new Date('2026-11-14T00:00:00-05:00'),
     dw2P1Close: new Date('2026-11-22T23:59:59-05:00'),
-    dw2P1MaxAttempts: 4
+    dw2P1MaxAttempts: 4,
+    // DW2 P2: dos intentos habilitados hasta el 03/12/2026 a medianoche.
+    dw2P2BothOpen: new Date('2026-12-02T00:00:00-05:00'),
+    dw2P2BothClose: new Date('2026-12-03T23:59:59-05:00'),
+    dw2P2MaxAttempts: 2
   },
   'g.ojeda@cinar.edu.co': {
     algoP1Open: new Date('2026-11-14T00:00:00-05:00'),
