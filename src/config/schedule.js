@@ -199,17 +199,22 @@ export const STUDENT_OVERRIDES = {
     dw2P2BothClose: new Date('2026-12-01T23:59:59-05:00'),
     dw2P2MaxAttempts: 2
   },
-  // Un intento adicional de Algoritmos P2, solo hasta el 04/12/2026 a medianoche.
-  // Iván ya tiene 2 intentos anulados (3.º permitido); Verónica no registra intentos (1.º).
+  // Habilitación especial de Algoritmos P2 hasta el domingo 06/12/2026 a medianoche
+  // (hora Colombia): Verónica (sin intentos), Iván (2 intentos) y Julián (2 intentos).
   'algo3@cinar.edu.co': {
     algoP2BothOpen: new Date('2026-12-03T00:00:00-05:00'),
-    algoP2BothClose: new Date('2026-12-04T23:59:59-05:00'),
+    algoP2BothClose: new Date('2026-12-06T23:59:59-05:00'),
     algoP2MaxAttempts: 3
   },
   'algo1@cinar.edu.co': {
     algoP2BothOpen: new Date('2026-12-03T00:00:00-05:00'),
-    algoP2BothClose: new Date('2026-12-04T23:59:59-05:00'),
+    algoP2BothClose: new Date('2026-12-06T23:59:59-05:00'),
     algoP2MaxAttempts: 1
+  },
+  'jd.reina@cinar.edu.co': {
+    algoP2BothOpen: new Date('2026-12-05T00:00:00-05:00'),
+    algoP2BothClose: new Date('2026-12-06T23:59:59-05:00'),
+    algoP2MaxAttempts: 3
   }
 };
 

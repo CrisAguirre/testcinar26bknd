@@ -276,21 +276,27 @@ describe('Parcial 2 — Algoritmos y DW2 (diciembre 2026)', () => {
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, andres, 2, null, bogota('2026-12-02T22:00:00')).allowed, false);
   });
 
-  it('Iván y Verónica: un intento adicional de Algoritmos P2 hasta el 04/12 a medianoche', () => {
+  it('Verónica, Iván y Julián: Algoritmos P2 hasta el 06/12 a medianoche', () => {
     const ivan = 'algo3@cinar.edu.co';
     const veronica = 'algo1@cinar.edu.co';
+    const julian = 'jd.reina@cinar.edu.co';
     assert.equal(getP2Window('algo', bogota('2026-12-02T23:59:59'), ivan).kind, 'closed');
     assert.equal(getP2Window('algo', bogota('2026-12-03T00:00:00'), ivan).kind, 'habilitado');
-    assert.equal(getP2Window('algo', bogota('2026-12-04T23:59:59'), veronica).kind, 'habilitado');
-    assert.equal(getP2Window('algo', bogota('2026-12-05T00:00:01'), veronica).kind, 'closed');
+    assert.equal(getP2Window('algo', bogota('2026-12-06T23:59:59'), veronica).kind, 'habilitado');
+    assert.equal(getP2Window('algo', bogota('2026-12-06T23:59:59'), julian).kind, 'habilitado');
+    assert.equal(getP2Window('algo', bogota('2026-12-07T00:00:01'), veronica).kind, 'closed');
+    assert.equal(getP2Window('algo', bogota('2026-12-07T00:00:01'), julian).kind, 'closed');
 
-    const now = bogota('2026-12-03T10:00:00');
+    const now = bogota('2026-12-06T10:00:00');
     // Iván ya tiene 2 intentos anulados: se le permite el 3.º.
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ivan, 2, null, now).allowed, true);
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, ivan, 3, null, now).allowed, false);
     // Verónica no registra intentos: se le permite 1.
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, veronica, 0, null, now).allowed, true);
     assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, veronica, 1, null, now).allowed, false);
+    // Julián ya tiene 2 intentos: se le permite el 3.º.
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, julian, 2, null, now).allowed, true);
+    assert.equal(isSubmissionAllowed(ALGO_P2_SUBJECT, julian, 3, null, now).allowed, false);
   });
 
   it('Diego Azain y Harold Quiroz: DW2 P2 con dos intentos hasta el 03/12 a medianoche', () => {
