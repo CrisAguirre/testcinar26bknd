@@ -7,7 +7,10 @@ import {
   ALGO_P1_SUBJECT,
   isAlgoP1Open,
   DW2P1_SUBJECT,
-  isDW2P1Open
+  isDW2P1Open,
+  ALGO_P2_SUBJECT,
+  DW2P2_SUBJECT,
+  getP2Window
 } from '../config/schedule.js';
 
 const router = Router();
@@ -161,6 +164,21 @@ registerDraftRoutes({
   subject: DW2P1_SUBJECT,
   isOpenFn: isDW2P1Open,
   closedErrorMsg: 'El Parcial 1 de DW2 está fuera de horario (evaluación del 19 al 21/10, hasta medianoche)'
+});
+
+// Parcial 2 — borrador en servidor (permite retomar desde otro equipo).
+registerDraftRoutes({
+  basePath: 'algo-p2',
+  subject: ALGO_P2_SUBJECT,
+  isOpenFn: (_checkDate, email) => getP2Window('algo', new Date(), email).kind !== 'closed',
+  closedErrorMsg: 'El Parcial 2 de Algoritmos está fuera de horario'
+});
+
+registerDraftRoutes({
+  basePath: 'dw2-p2',
+  subject: DW2P2_SUBJECT,
+  isOpenFn: (_checkDate, email) => getP2Window('dw2', new Date(), email).kind !== 'closed',
+  closedErrorMsg: 'El Parcial 2 de Desarrollo Web 2 está fuera de horario'
 });
 
 export default router;
